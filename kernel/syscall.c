@@ -104,6 +104,9 @@ extern uint64 sys_mkdir(void);
 extern uint64 sys_close(void);
 extern uint64 sys_sync(void);
 extern uint64 sys_add(void);
+extern uint64 sys_memory_pages(void);
+extern uint64 sys_clear_pte_flags(void);
+extern uint64 sys_check_pte_flags(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -132,6 +135,9 @@ static uint64 (*syscalls[])(void) = {
   [SYS_close]   = sys_close,
   [SYS_sync]    = sys_sync,
   [SYS_add]    = sys_add,
+  [SYS_memory_pages] = sys_memory_pages,
+  [SYS_clear_pte_flags] = sys_clear_pte_flags,
+  [SYS_check_pte_flags] = sys_check_pte_flags,
   // clang-format on
 };
 

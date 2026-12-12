@@ -44,3 +44,6 @@ entry("pause");
 entry("uptime");
 entry("sync");
 entry("add");
+entry("memory_pages");
+entry("clear_pte_flags");
+entry("check_pte_flags");
