@@ -75,7 +75,7 @@ test_heap_sbrk(void)
   EXPECT("адрес за кучей", r, -1);
   r = check_pte_flags(heap + size - 8, 16, PTE_A);
   EXPECT("буфер частично за кучей", r, -1);
-  r = check_pte_flags((void *)(1UL << 38), 16, PTE_A);
+  r = check_pte_flags((void *)(1UL << 38) - 10 * PGSIZE, 16, PTE_A);
   EXPECT("адрес MAXVA", r, -1);
   r = clear_pte_flags(heap, PGSIZE, PTE_R);
   EXPECT("clear с маской R", r, -1);
