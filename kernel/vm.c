@@ -8,6 +8,10 @@
 #include "proc.h"
 #include "fs.h"
 
+#define PAGE_TABLES_TOP_LEVEL 2
+#define PAGE_TABLES_MIN_LEVEL 0
+#define PTE_ENTRIES_COUNT 512
+
 /*
  * the kernel's page table.
  */
@@ -488,4 +492,51 @@ ismapped(pagetable_t pagetable, uint64 va)
     return 1;
   }
   return 0;
+}
+
+static void
+vm_print_pte_index(int entry_index)
+{
+  if (entry_index < 0x10) {
+    printk("0x00%x", entry_index);
+  } else if (entry_index < 0x100) {
+    printk("0x0%x", entry_index);
+  } else {
+    printk("0x%x", entry_index);
+  }
+}
+
+void
+vm_print_pages(pagetable_t pagetable, int level)
+{
+  for (int i = 0; i < PTE_ENTRIES_COUNT; i++) {
+    pte_t pte = pagetable[i];
+
+    if ((pte & PTE_V) == 0) {
+      continue;
+    }
+
+    uint64 pa = PTE2PA(pte);
+
+    if (level == 1) {
+      printk("%s", "........");
+    } else if (level == 0) {
+      printk("%s", "................");
+    }
+
+    vm_print_pte_index(i);
+    printk(" -> 0x%p ", (void*)pa);
+
+    printk("%c", (pte & PTE_R) ? 'R' : '_');
+    printk("%c", (pte & PTE_W) ? 'W' : '_');
+    printk("%c", (pte & PTE_X) ? 'X' : '_');
+    printk("%c", (pte & PTE_U) ? 'U' : '_');
+    printk("%c", (pte & PTE_G) ? 'G' : '_');
+    printk("%c", (pte & PTE_A) ? 'A' : '_');
+    printk("%c\n", (pte & PTE_D) ? 'D' : '_');
+    
+    if (level > PAGE_TABLES_MIN_LEVEL && (pte & (PTE_R | PTE_W | PTE_X)) == 0) {
+      vm_print_pages((pagetable_t)pa, level - 1);
+    }
+  }
 }

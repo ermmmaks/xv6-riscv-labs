@@ -22,3 +22,6 @@
 #define SYS_close  21
 #define SYS_sync   22
 #define SYS_add    23
+#define SYS_memory_pages 24
+#define SYS_clear_pte_flags 25
+#define SYS_check_pte_flags 26

@@ -26,6 +26,9 @@ int pause(int);
 int uptime(void);
 int sync(void);
 int add(int, int);
+int memory_pages(void);
+int clear_pte_flags(void *, int, int);
+int check_pte_flags(void *, int, int);
 
 // ulib.c
 int stat(const char *, struct stat *);

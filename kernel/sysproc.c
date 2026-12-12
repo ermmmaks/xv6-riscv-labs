@@ -7,6 +7,9 @@
 #include "proc.h"
 #include "vm.h"
 
+#define PAGE_TABLES_TOP_LEVEL 2
+#define ALLOWED_PTE_FLAGS (PTE_R | PTE_W | PTE_X | PTE_U | PTE_V | PTE_D | PTE_A | PTE_G)
+
 uint64
 sys_exit(void)
 {
@@ -123,4 +126,77 @@ sys_add(void)
   printk("sys_add: складываем %d и %d\n", first_num, second_num);
 
   return first_num + second_num;
+}
+
+uint64
+sys_memory_pages(void)
+{
+  struct proc *curproc = myproc();
+
+  printk("PAGETABLE %p\n", curproc->pagetable);
+  vm_print_pages(curproc->pagetable, PAGE_TABLES_TOP_LEVEL);
+
+  return 0;
+}
+
+uint64
+sys_clear_pte_flags(void)
+{
+  uint64 buffer_addr;
+  int buffer_length;
+  int flags;
+
+  argaddr(0, &buffer_addr);
+  argint(1, &buffer_length);
+  argint(2, &flags);
+
+  if ((flags & ~ALLOWED_PTE_FLAGS) != 0 || flags == 0) {
+    return -1;
+  }
+
+  struct proc *curproc = myproc();
+  uint64 end_of_buffer = buffer_addr + buffer_length;
+
+  for (uint64 current_va = buffer_addr; current_va < end_of_buffer; current_va = PGROUNDUP(current_va + 1)) {
+    pte_t *pte_pointer = walk(curproc->pagetable, current_va, 0);
+    
+    if (pte_pointer == 0 || (*pte_pointer & PTE_V) == 0) {
+      return -1;
+    }
+
+    *pte_pointer &= ~flags;
+  }
+
+  return 0;
+}
+
+uint64
+sys_check_pte_flags(void) {
+  uint64 buffer_addr;
+  int buffer_length;
+  int flags;
+
+  argaddr(0, &buffer_addr);
+  argint(1, &buffer_length);
+  argint(2, &flags);
+
+  if ((flags & ~ALLOWED_PTE_FLAGS) != 0 || flags == 0) {
+    return -1;
+  }
+
+  struct proc *curproc = myproc();
+  uint64 end_of_buffer = buffer_addr + buffer_length;
+
+  for (uint64 current_va = buffer_addr; current_va < end_of_buffer; current_va = PGROUNDUP(current_va + 1)) {
+    pte_t *pte_pointer = walk(curproc->pagetable, current_va, 0);
+    if (pte_pointer == 0 || (*pte_pointer & PTE_V) == 0) {
+      return -1;
+    }
+
+    if ((*pte_pointer & flags) != 0) {
+      return 1;
+    }
+  }
+
+  return 0;
 }
